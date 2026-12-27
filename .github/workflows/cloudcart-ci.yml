@@ -11,8 +11,8 @@ on:
 
 jobs:
   build:
-    name: Build CloudCart
-    runs-on: ubuntu-latest
+    name: Build, Test and SonarQube Analysis
+    runs-on: [self-hosted, Windows, X64]
 
     steps:
       - name: Checkout source code
@@ -23,14 +23,36 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
+      - name: Verify SonarQube availability
+        shell: powershell
+        run: |
+          $response = Invoke-WebRequest `
+            -Uri "$env:SONAR_HOST_URL/api/system/status" `
+            -UseBasicParsing
+          Write-Host "SonarQube status: $($response.Content)"
+
       - name: Restore dependencies
         run: dotnet restore CloudCart.sln
+
+      - name: Begin SonarQube analysis
+        shell: powershell
+        run: |
+          dotnet sonarscanner begin `
+            /k:"CloudCart" `
+            /d:sonar.host.url="$env:SONAR_HOST_URL" `
+            /d:sonar.token="$env:SONAR_TOKEN"
 
       - name: Build solution
         run: dotnet build CloudCart.sln --configuration Release --no-restore
 
       - name: Run All Unit Tests
         run: dotnet test CloudCart.sln --configuration Release --no-build
+
+      - name: End SonarQube analysis
+        if: success()
+        shell: powershell
+        run: |
+          dotnet sonarscanner end /d:sonar.token="$env:SONAR_TOKEN"
 
       - name: Build ProductService Docker Image
         run: docker build -f src/ProductService/Dockerfile -t cloudcart-productservice:${{ github.sha }} .
