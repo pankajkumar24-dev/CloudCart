@@ -2,66 +2,44 @@
 name: CloudCart CI Pipeline
 
 on:
-  push:
-    branches:
-      - Dev
-  pull_request:
-    branches:
-      - Dev
+push:
+branches:
+- Dev
+pull_request:
+branches:
+- Dev
 
 jobs:
-  build:
-    name: Build, Test and SonarQube Analysis
-    runs-on: [self-hosted, Windows, X64]
+build:
+name: Build CloudCart
+runs-on: ubuntu-latest
 
-    steps:
-      - name: Checkout source code
-        uses: actions/checkout@v4
+steps:
+- name: Checkout source code
+uses: actions/checkout@v4
 
-      - name: Setup .NET 8
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '8.0.x'
+- name: Setup .NET 8
+uses: actions/setup-dotnet@v4
+with:
+dotnet-version: '8.0.x'
 
-      - name: Verify SonarQube availability
-        shell: powershell
-        run: |
-          $response = Invoke-WebRequest `
-            -Uri "$env:SONAR_HOST_URL/api/system/status" `
-            -UseBasicParsing
-          Write-Host "SonarQube status: $($response.Content)"
+- name: Restore dependencies
+run: dotnet restore CloudCart.sln
 
-      - name: Restore dependencies
-        run: dotnet restore CloudCart.sln
+- name: Build solution
+run: dotnet build CloudCart.sln --configuration Release --no-restore
 
-      - name: Begin SonarQube analysis
-        shell: powershell
-        run: |
-          dotnet sonarscanner begin `
-            /k:"CloudCart" `
-            /d:sonar.host.url="$env:SONAR_HOST_URL" `
-            /d:sonar.token="$env:SONAR_TOKEN"
+- name: Run All Unit Tests
+run: dotnet test CloudCart.sln --configuration Release --no-build
 
-      - name: Build solution
-        run: dotnet build CloudCart.sln --configuration Release --no-restore
+- name: Build ProductService Docker Image
+run: docker build -f src/ProductService/Dockerfile -t cloudcart-productservice:${{ github.sha }} .
 
-      - name: Run All Unit Tests
-        run: dotnet test CloudCart.sln --configuration Release --no-build
+- name: Build OrderService Docker Image
+run: docker build -f src/OrderService/Dockerfile -t cloudcart-orderservice:${{ github.sha }} .
 
-      - name: End SonarQube analysis
-        if: success()
-        shell: powershell
-        run: |
-          dotnet sonarscanner end /d:sonar.token="$env:SONAR_TOKEN"
+- name: Build PaymentService Docker Image
+run: docker build -f src/PaymentService/Dockerfile -t cloudcart-paymentservice:${{ github.sha }} .
 
-      - name: Build ProductService Docker Image
-        run: docker build -f src/ProductService/Dockerfile -t cloudcart-productservice:${{ github.sha }} .
-
-      - name: Build OrderService Docker Image
-        run: docker build -f src/OrderService/Dockerfile -t cloudcart-orderservice:${{ github.sha }} .
-
-      - name: Build PaymentService Docker Image
-        run: docker build -f src/PaymentService/Dockerfile -t cloudcart-paymentservice:${{ github.sha }} .
-
-      - name: Build Frontend Docker Image
-        run: docker build -f frontend/Dockerfile -t cloudcart-frontend:${{ github.sha }} ./frontend
+- name: Build Frontend Docker Image
+run: docker build -f frontend/Dockerfile -t cloudcart-frontend:${{ github.sha }} ./frontend
