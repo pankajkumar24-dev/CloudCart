@@ -31,3 +31,15 @@ jobs:
 
       - name: Run All Unit Tests
         run: dotnet test CloudCart.sln --configuration Release --no-build
+
+      - name: Build ProductService Docker Image
+        run: docker build -f src/ProductService/Dockerfile -t cloudcart-productservice:${{ github.sha }} .
+
+      - name: Build OrderService Docker Image
+        run: docker build -f src/OrderService/Dockerfile -t cloudcart-orderservice:${{ github.sha }} .
+
+      - name: Build PaymentService Docker Image
+        run: docker build -f src/PaymentService/Dockerfile -t cloudcart-paymentservice:${{ github.sha }} .
+
+      - name: Build Frontend Docker Image
+        run: docker build -f frontend/Dockerfile -t cloudcart-frontend:${{ github.sha }} ./frontend
