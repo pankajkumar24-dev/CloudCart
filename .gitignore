@@ -31,3 +31,6 @@ npm-debug.log*
 
 # Application settings and secrets
 **/appsettings.json
+
+# Development configuration
+**/appsettings.Development.json
