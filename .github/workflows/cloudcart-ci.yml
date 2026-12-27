@@ -28,3 +28,6 @@ jobs:
 
       - name: Build solution
         run: dotnet build CloudCart.sln --configuration Release --no-restore
+
+      - name: Run Unit Tests
+        run: dotnet test tests/ProductService.Tests/ProductService.Tests.csproj --configuration Release --no-build
