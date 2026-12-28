@@ -11,35 +11,111 @@ on:
 
 jobs:
   build:
-    name: Build CloudCart
+    name: Build, Test and Security Scan
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Checkout source code
       - name: Checkout source code
         uses: actions/checkout@v4
 
+      # 2. Setup .NET
       - name: Setup .NET 8
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
 
+      # 3. Restore dependencies
       - name: Restore dependencies
         run: dotnet restore CloudCart.sln
 
+      # 4. Build solution
       - name: Build solution
         run: dotnet build CloudCart.sln --configuration Release --no-restore
 
+      # 5. Run unit tests
       - name: Run All Unit Tests
         run: dotnet test CloudCart.sln --configuration Release --no-build
 
+      # 6. Install Checkov
+      - name: Install Checkov
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install checkov
+
+      # 7. Scan Terraform configuration
+      - name: Checkov Terraform Security Scan
+        run: |
+          checkov -d terraform --framework terraform --soft-fail
+
+      # 8. Build ProductService image
       - name: Build ProductService Docker Image
-        run: docker build -f src/ProductService/Dockerfile -t cloudcart-productservice:${{ github.sha }} .
+        run: |
+          docker build -f src/ProductService/Dockerfile \
+            -t cloudcart-productservice:${{ github.sha }} .
 
+      # 9. Build OrderService image
       - name: Build OrderService Docker Image
-        run: docker build -f src/OrderService/Dockerfile -t cloudcart-orderservice:${{ github.sha }} .
+        run: |
+          docker build -f src/OrderService/Dockerfile \
+            -t cloudcart-orderservice:${{ github.sha }} .
 
+      # 10. Build PaymentService image
       - name: Build PaymentService Docker Image
-        run: docker build -f src/PaymentService/Dockerfile -t cloudcart-paymentservice:${{ github.sha }} .
+        run: |
+          docker build -f src/PaymentService/Dockerfile \
+            -t cloudcart-paymentservice:${{ github.sha }} .
 
+      # 11. Build Frontend image
       - name: Build Frontend Docker Image
-        run: docker build -f frontend/Dockerfile -t cloudcart-frontend:${{ github.sha }} ./frontend
+        run: |
+          docker build -f frontend/Dockerfile \
+            -t cloudcart-frontend:${{ github.sha }} ./frontend
+
+      # 12. Scan ProductService image
+      - name: Trivy ProductService Scan
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$HOME/.cache/trivy:/root/.cache/" \
+            aquasec/trivy:0.77.0 image \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --exit-code 1 \
+            cloudcart-productservice:${{ github.sha }}
+
+      # 13. Scan OrderService image
+      - name: Trivy OrderService Scan
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$HOME/.cache/trivy:/root/.cache/" \
+            aquasec/trivy:0.77.0 image \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --exit-code 1 \
+            cloudcart-orderservice:${{ github.sha }}
+
+      # 14. Scan PaymentService image
+      - name: Trivy PaymentService Scan
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$HOME/.cache/trivy:/root/.cache/" \
+            aquasec/trivy:0.77.0 image \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --exit-code 1 \
+            cloudcart-paymentservice:${{ github.sha }}
+
+      # 15. Scan Frontend image
+      - name: Trivy Frontend Scan
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$HOME/.cache/trivy:/root/.cache/" \
+            aquasec/trivy:0.77.0 image \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --exit-code 1 \
+            cloudcart-frontend:${{ github.sha }}
