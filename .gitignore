@@ -34,3 +34,6 @@ npm-debug.log*
 
 # Development configuration
 **/appsettings.Development.json
+
+# SonarQube
+.sonarqube/
