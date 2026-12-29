@@ -36,4 +36,4 @@ npm-debug.log*
 **/appsettings.Development.json
 
 # SonarQube
-.sonarqube/
+.sonarqube/cloudcart-federated-credential.json

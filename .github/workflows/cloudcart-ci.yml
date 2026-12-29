@@ -9,12 +9,17 @@ on:
     branches:
       - Dev
 
+env:
+  ACR_NAME: cloudcartacr
+  IMAGE_TAG: ${{ github.sha }}
+
 jobs:
   build:
     name: Build, Test and Security Scan
     runs-on: ubuntu-latest
 
     steps:
+
       # 1. Checkout source code
       - name: Checkout source code
         uses: actions/checkout@v4
@@ -119,3 +124,76 @@ jobs:
             --severity HIGH,CRITICAL \
             --exit-code 0 \
             cloudcart-frontend:${{ github.sha }}
+
+      # 16. Login to Azure
+      - name: Azure Login
+        if: github.event_name == 'push'
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      # 17. Login to ACR
+      - name: Login to Azure Container Registry
+        if: github.event_name == 'push'
+        run: |
+          az acr login --name $ACR_NAME
+
+      # 18. Tag ProductService image
+      - name: Tag ProductService Image
+        if: github.event_name == 'push'
+        run: |
+          docker tag cloudcart-productservice:$IMAGE_TAG \
+            $ACR_NAME.azurecr.io/cloudcart-productservice:$IMAGE_TAG
+
+      # 19. Tag OrderService image
+      - name: Tag OrderService Image
+        if: github.event_name == 'push'
+        run: |
+          docker tag cloudcart-orderservice:$IMAGE_TAG \
+            $ACR_NAME.azurecr.io/cloudcart-orderservice:$IMAGE_TAG
+
+      # 20. Tag PaymentService image
+      - name: Tag PaymentService Image
+        if: github.event_name == 'push'
+        run: |
+          docker tag cloudcart-paymentservice:$IMAGE_TAG \
+            $ACR_NAME.azurecr.io/cloudcart-paymentservice:$IMAGE_TAG
+
+      # 21. Tag Frontend image
+      - name: Tag Frontend Image
+        if: github.event_name == 'push'
+        run: |
+          docker tag cloudcart-frontend:$IMAGE_TAG \
+            $ACR_NAME.azurecr.io/cloudcart-frontend:$IMAGE_TAG
+
+      # 22. Push ProductService to ACR
+      - name: Push ProductService to ACR
+        if: github.event_name == 'push'
+        run: |
+          docker push $ACR_NAME.azurecr.io/cloudcart-productservice:$IMAGE_TAG
+
+      # 23. Push OrderService to ACR
+      - name: Push OrderService to ACR
+        if: github.event_name == 'push'
+        run: |
+          docker push $ACR_NAME.azurecr.io/cloudcart-orderservice:$IMAGE_TAG
+
+      # 24. Push PaymentService to ACR
+      - name: Push PaymentService to ACR
+        if: github.event_name == 'push'
+        run: |
+          docker push $ACR_NAME.azurecr.io/cloudcart-paymentservice:$IMAGE_TAG
+
+      # 25. Push Frontend to ACR
+      - name: Push Frontend to ACR
+        if: github.event_name == 'push'
+        run: |
+          docker push $ACR_NAME.azurecr.io/cloudcart-frontend:$IMAGE_TAG
+
+      # 26. Verify images in ACR
+      - name: Verify ACR Repositories
+        if: github.event_name == 'push'
+        run: |
+          az acr repository list \
+            --name $ACR_NAME \
+            --output table
