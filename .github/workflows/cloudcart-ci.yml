@@ -10,7 +10,7 @@ on:
       - Dev
 
 env:
-  ACR_NAME: cloudcartacr
+  ACR_NAME: cloudcartacr2026dev
   IMAGE_TAG: ${{ github.sha }}
 
 jobs:
