@@ -1,0 +1,14 @@
+k
+`D:\CloudCart\src\OrderService\obj\Release\net8.0\OrderService.MvcApplicationPartsAssemblyInfo.csutf-8X
+MD:\CloudCart\src\OrderService\obj\Release\net8.0\OrderService.AssemblyInfo.csutf-8j
+_D:\CloudCart\src\OrderService\obj\Release\net8.0\.NETCoreApp,Version=v8.0.AssemblyAttributes.csutf-8Z
+OD:\CloudCart\src\OrderService\obj\Release\net8.0\OrderService.GlobalUsings.g.csutf-89
+0D:\CloudCart\src\OrderService\WeatherForecast.csutf-81
+(D:\CloudCart\src\OrderService\Program.csutf-86
+-D:\CloudCart\src\OrderService\Models\Order.csutf-8C
+:D:\CloudCart\src\OrderService\Models\CreateOrderRequest.csutf-8R
+GD:\CloudCart\src\OrderService\Migrations\OrderDbContextModelSnapshot.csutf-8a
+VD:\CloudCart\src\OrderService\Migrations\20261225181123_InitialOrderCreate.Designer.csutf-8V
+MD:\CloudCart\src\OrderService\Migrations\20261225181123_InitialOrderCreate.csutf-8=
+4D:\CloudCart\src\OrderService\Data\OrderDbContext.csutf-8F
+=D:\CloudCart\src\OrderService\Controllers\OrdersController.csutf-8

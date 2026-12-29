@@ -1,0 +1,11 @@
+﻿D:\CloudCart\src\UserService\Controllers\UsersController.cs
+D:\CloudCart\src\UserService\Program.cs
+D:\CloudCart\src\UserService\WeatherForecast.cs
+D:\CloudCart\src\UserService\obj\Release\net8.0\UserService.GlobalUsings.g.cs
+D:\CloudCart\src\UserService\obj\Release\net8.0\.NETCoreApp,Version=v8.0.AssemblyAttributes.cs
+D:\CloudCart\src\UserService\obj\Release\net8.0\UserService.AssemblyInfo.cs
+D:\CloudCart\src\UserService\obj\Release\net8.0\UserService.MvcApplicationPartsAssemblyInfo.cs
+D:\CloudCart\src\UserService\appsettings.Development.json
+D:\CloudCart\src\UserService\appsettings.json
+D:\CloudCart\src\UserService\UserService.http
+D:\CloudCart\src\UserService\Properties\launchSettings.json

@@ -1,0 +1,36 @@
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: productservice
+  labels:
+    app: productservice
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: productservice
+
+  template:
+    metadata:
+      labels:
+        app: productservice
+
+    spec:
+      containers:
+        - name: productservice
+          image: cloudcartacr2026dev.azurecr.io/cloudcart-productservice:6ce392d012fa391796f5f52a5a9c6b48f8f5aeeb
+          ports:
+            - containerPort: 8080
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+

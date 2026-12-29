@@ -1,0 +1,14 @@
+o
+dD:\CloudCart\src\ProductService\obj\Release\net8.0\ProductService.MvcApplicationPartsAssemblyInfo.csutf-8\
+QD:\CloudCart\src\ProductService\obj\Release\net8.0\ProductService.AssemblyInfo.csutf-8l
+aD:\CloudCart\src\ProductService\obj\Release\net8.0\.NETCoreApp,Version=v8.0.AssemblyAttributes.csutf-8^
+SD:\CloudCart\src\ProductService\obj\Release\net8.0\ProductService.GlobalUsings.g.csutf-8;
+2D:\CloudCart\src\ProductService\WeatherForecast.csutf-83
+*D:\CloudCart\src\ProductService\Program.csutf-8:
+1D:\CloudCart\src\ProductService\Models\Product.csutf-8E
+<D:\CloudCart\src\ProductService\Models\DeductStockRequest.csutf-8R
+GD:\CloudCart\src\ProductService\Migrations\AppDbContextModelSnapshot.csutf-8^
+SD:\CloudCart\src\ProductService\Migrations\20261225174424_InitialCreate.Designer.csutf-8S
+JD:\CloudCart\src\ProductService\Migrations\20261225174424_InitialCreate.csutf-8=
+4D:\CloudCart\src\ProductService\Data\AppDbContext.csutf-8J
+AD:\CloudCart\src\ProductService\Controllers\ProductsController.csutf-8

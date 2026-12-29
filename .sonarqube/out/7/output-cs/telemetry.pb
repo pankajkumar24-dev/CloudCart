@@ -1,0 +1,1 @@
+LR?D:\CloudCart\tests\OrderService.Tests\OrderService.Tests.csprojòCSharp12

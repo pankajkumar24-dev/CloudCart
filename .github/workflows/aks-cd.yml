@@ -1,0 +1,112 @@
+
+name: CloudCart AKS CD Pipeline
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - Dev
+    paths:
+      - 'k8s/**'
+      - '.github/workflows/aks-cd.yml'
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  ACR_NAME: cloudcartacr2026dev
+  AKS_NAME: aks-cloudcart-dev
+  RESOURCE_GROUP: rg-cloudcart-dev
+  NAMESPACE: development
+
+jobs:
+  deploy:
+    name: Deploy CloudCart to AKS
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Checkout source code
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      # 2. Azure Login using OIDC
+      - name: Azure Login using OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      # 3. Setup kubectl
+      - name: Setup kubectl
+        uses: azure/setup-kubectl@v4
+        with:
+          version: latest
+
+      # 4. Get AKS credentials
+      - name: Get AKS credentials
+        run: |
+          az aks get-credentials \
+            --resource-group $RESOURCE_GROUP \
+            --name $AKS_NAME \
+            --overwrite-existing
+
+      # 5. Verify AKS connection
+      - name: Verify AKS connection
+        run: |
+          kubectl get nodes
+
+      # 6. Create development namespace
+      - name: Create development namespace
+        run: |
+          kubectl create namespace $NAMESPACE \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+      # 7. Deploy ProductService
+      - name: Deploy ProductService
+        run: |
+          kubectl apply -f k8s/productservice-deployment.yaml \
+            -n $NAMESPACE
+
+      # 8. Deploy OrderService
+      - name: Deploy OrderService
+        run: |
+          kubectl apply -f k8s/orderservice-deployment.yaml \
+            -n $NAMESPACE
+
+      # 9. Deploy PaymentService
+      - name: Deploy PaymentService
+        run: |
+          kubectl apply -f k8s/paymentservice-deployment.yaml \
+            -n $NAMESPACE
+
+      # 10. Deploy Frontend
+      - name: Deploy Frontend
+        run: |
+          kubectl apply -f k8s/frontend-deployment.yaml \
+            -n $NAMESPACE
+
+      # 11. Apply Kubernetes services
+      - name: Apply Kubernetes Services
+        run: |
+          kubectl apply -f k8s/services.yaml \
+            -n $NAMESPACE
+
+      # 12. Wait for deployments
+      - name: Wait for rollout
+        run: |
+          kubectl rollout status deployment/productservice -n $NAMESPACE --timeout=300s
+          kubectl rollout status deployment/orderservice -n $NAMESPACE --timeout=300s
+          kubectl rollout status deployment/paymentservice -n $NAMESPACE --timeout=300s
+          kubectl rollout status deployment/frontend -n $NAMESPACE --timeout=300s
+
+      # 13. Verify pods
+      - name: Verify Kubernetes Pods
+        run: |
+          kubectl get pods -n $NAMESPACE
+
+      # 14. Verify services
+      - name: Verify Kubernetes Services
+        run: |
+          kubectl get services -n $NAMESPACE

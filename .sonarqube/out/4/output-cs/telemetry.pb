@@ -1,0 +1,1 @@
+JR=D:\CloudCart\tests\UserService.Tests\UserService.Tests.csprojòCSharp12
